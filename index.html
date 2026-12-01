@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>星語之境 Starry Tarot｜塔羅占卜</title>
+  <meta name="description" content="星語之境 Starry Tarot：以 22 張大阿爾克那塔羅牌進行過去、現在、未來三張牌陣的本地牌義占卜網頁工具。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 星空、月亮與柔和光暈背景 -->
+  <div class="celestial-bg" aria-hidden="true">
+    <div class="ambient-glow glow-purple"></div>
+    <div class="ambient-glow glow-pink"></div>
+    <div class="ambient-glow glow-gold"></div>
+    <div class="starfield" id="starfield"></div>
+    <svg class="bg-moon" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#f3d8a3" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#f3d8a3" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="90" cy="90" r="82" fill="url(#moonGlow)"/>
+      <path d="M108 38C82 42 64 66 68 92C72 118 96 136 122 132C127 131 131 129 135 127C122 142 101 148 80 142C52 134 36 105 44 77C51 51 77 35 103 38C105 38 106 38 108 38Z" fill="#f3d8a3" fill-opacity="0.72"/>
+      <circle cx="122" cy="58" r="2.2" fill="#f6c7d9" fill-opacity="0.9"/>
+      <circle cx="136" cy="78" r="1.5" fill="#f3d8a3" fill-opacity="0.85"/>
+      <circle cx="116" cy="96" r="1.2" fill="#ffffff" fill-opacity="0.7"/>
+    </svg>
+  </div>
+
+  <div class="page-wrapper">
+    <!-- 頁首 -->
+    <header class="site-header fade-in">
+      <div class="header-emblem" aria-hidden="true">
+        <svg viewBox="0 0 120 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="6" y1="14" x2="44" y2="14" stroke="#e5c78f" stroke-opacity="0.55" stroke-width="1"/>
+          <path d="M60 4L62.6 11.4L70 14L62.6 16.6L60 24L57.4 16.6L50 14L57.4 11.4L60 4Z" fill="#e5c78f"/>
+          <circle cx="48" cy="14" r="1.6" fill="#f2b8cf"/>
+          <circle cx="72" cy="14" r="1.6" fill="#f2b8cf"/>
+          <line x1="76" y1="14" x2="114" y2="14" stroke="#e5c78f" stroke-opacity="0.55" stroke-width="1"/>
+        </svg>
+      </div>
+      <h1 class="site-title">星語之境</h1>
+      <p class="site-subtitle">STARRY TAROT</p>
+      <p class="site-tagline">在靜謐星光下抽起三張大阿爾克那，傾聽時間之流給你的溫柔指引</p>
+    </header>
+
+    <main class="main-content">
+      <!-- 1. 問題輸入與主題選擇 -->
+      <section class="panel setup-panel fade-in" id="setupSection" aria-labelledby="setupTitle">
+        <div class="panel-header">
+          <span class="step-badge">STEP 01</span>
+          <h2 id="setupTitle">選擇占卜主題與輸入問題</h2>
+        </div>
+
+        <div class="form-group">
+          <span class="field-label">占卜主題</span>
+          <div class="theme-selector" role="radiogroup" aria-label="占卜主題選擇">
+            <button type="button" class="theme-btn" data-theme="love" aria-pressed="false">
+              <span class="theme-icon" aria-hidden="true">♡</span>
+              <span>愛情</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme="study" aria-pressed="false">
+              <span class="theme-icon" aria-hidden="true">✦</span>
+              <span>學業</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme="career" aria-pressed="false">
+              <span class="theme-icon" aria-hidden="true">◈</span>
+              <span>事業</span>
+            </button>
+            <button type="button" class="theme-btn is-active" data-theme="general" aria-pressed="true">
+              <span class="theme-icon" aria-hidden="true">☾</span>
+              <span>綜合</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="questionInput">你想詢問的問題</label>
+          <input
+            type="text"
+            id="questionInput"
+            class="question-input"
+            maxlength="120"
+            placeholder="請靜心輸入問題，例如：我最近的感情發展如何？或接下來該如何調整方向？"
+            autocomplete="off"
+          >
+          <p class="field-hint" id="questionHint">輸入完成後，可點擊下方洗牌按鈕，或直接在牌陣中憑直覺點選三張塔羅牌。</p>
+        </div>
+
+        <div class="setup-actions">
+          <button type="button" id="shuffleBtn" class="btn btn-primary">
+            <span aria-hidden="true">✦</span> 靜心洗牌並開始抽牌
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. 抽牌區域 (22 張背面朝上的塔羅牌) -->
+      <section class="panel deck-panel fade-in" id="deckSection" aria-labelledby="deckTitle">
+        <div class="panel-header">
+          <span class="step-badge">STEP 02</span>
+          <h2 id="deckTitle">憑直覺選擇三張塔羅牌</h2>
+          <p class="panel-desc" id="drawStatus">已選擇 <strong>0 / 3</strong> 張牌（依序放入：過去、現在、未來）</p>
+        </div>
+
+        <div class="deck-grid" id="cardDeck" aria-label="22 張背面朝上的大阿爾克那塔羅牌"></div>
+      </section>
+
+      <!-- 3. 牌陣翻牌區域 (過去、現在、未來) -->
+      <section class="panel spread-panel fade-in" id="spreadSection" aria-labelledby="spreadTitle">
+        <div class="panel-header">
+          <span class="step-badge">STEP 03</span>
+          <h2 id="spreadTitle">時間之流牌陣</h2>
+          <p class="panel-desc">選擇卡牌後將自動翻牌並依序揭示過去、現在與未來的牌面</p>
+        </div>
+
+        <div class="spread-slots" id="spreadSlots">
+          <div class="spread-slot" data-slot="0">
+            <div class="slot-position">
+              <span class="slot-zh">過去</span>
+              <span class="slot-en">PAST</span>
+            </div>
+            <div class="slot-stage" id="slotStage0">
+              <div class="slot-placeholder">
+                <span class="placeholder-icon" aria-hidden="true">☾</span>
+                <span>等待抽牌</span>
+              </div>
+            </div>
+            <div class="slot-caption" id="slotCaption0"></div>
+          </div>
+
+          <div class="spread-slot" data-slot="1">
+            <div class="slot-position">
+              <span class="slot-zh">現在</span>
+              <span class="slot-en">PRESENT</span>
+            </div>
+            <div class="slot-stage" id="slotStage1">
+              <div class="slot-placeholder">
+                <span class="placeholder-icon" aria-hidden="true">✦</span>
+                <span>等待抽牌</span>
+              </div>
+            </div>
+            <div class="slot-caption" id="slotCaption1"></div>
+          </div>
+
+          <div class="spread-slot" data-slot="2">
+            <div class="slot-position">
+              <span class="slot-zh">未來</span>
+              <span class="slot-en">FUTURE</span>
+            </div>
+            <div class="slot-stage" id="slotStage2">
+              <div class="slot-placeholder">
+                <span class="placeholder-icon" aria-hidden="true">✧</span>
+                <span>等待抽牌</span>
+              </div>
+            </div>
+            <div class="slot-caption" id="slotCaption2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 占卜結果區域 -->
+      <section class="panel result-panel is-hidden" id="resultSection" aria-labelledby="resultTitle" aria-live="polite">
+        <div class="panel-header">
+          <span class="step-badge">READING</span>
+          <h2 id="resultTitle">星語占卜解讀</h2>
+        </div>
+
+        <div class="local-notice" role="note">
+          <span class="notice-icon" aria-hidden="true">✦</span>
+          <span>本解讀結果採用內建「本地牌義解讀」資料庫，依據抽出的牌面、正逆位、牌陣位置與主題組合而成，非即時 AI 運算分析。</span>
+        </div>
+
+        <div class="result-meta">
+          <div class="meta-row">
+            <span class="meta-label">占卜主題</span>
+            <span class="meta-badge" id="resultTheme">綜合</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">詢問問題</span>
+            <p class="meta-question" id="resultQuestion"></p>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">抽出牌面</span>
+            <div class="drawn-summary-list" id="resultCardsSummary"></div>
+          </div>
+        </div>
+
+        <div class="reading-cards-grid" id="resultDetails"></div>
+
+        <div class="synthesis-box" id="resultSynthesis"></div>
+
+        <div class="result-actions">
+          <button type="button" id="resetBtn" class="btn btn-secondary">
+            <span aria-hidden="true">↻</span> 重新占卜
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="site-footer">
+      <p class="footer-disclaimer">塔羅占卜僅供娛樂、自我探索與生活反思參考。</p>
+      <p class="footer-credit">星語之境 Starry Tarot · 22 張大阿爾克那靜態占卜工具</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
